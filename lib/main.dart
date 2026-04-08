@@ -36,23 +36,23 @@ class _ConversionScreenState extends State<ConversionScreen> {
   bool _isExporting = false;
   double _exportProgress = 0.0;
 
-  // Function to pick multiple images
+
   Future<void> _pickImages() async {
     FilePickerResult? result = await FilePicker.pickFiles(
       allowMultiple: true,
       type: FileType.image,
-      withData: true, // Ensure bytes are loaded across all platforms including Web
+      withData: true,
     );
 
     if (result != null) {
       setState(() {
-        // Add new images to the list
+
         _selectedImages.addAll(result.files);
       });
     }
   }
 
-  // Function to generate and save PDF
+
   Future<void> _generatePdf() async {
     if (_selectedImages.isEmpty) return;
 
@@ -65,7 +65,7 @@ class _ConversionScreenState extends State<ConversionScreen> {
     final int total = _selectedImages.length;
 
     for (int i = 0; i < total; i++) {
-      // Yield execution to allow the UI to re-render the progress
+
       await Future.delayed(Duration.zero);
       
       final imageFile = _selectedImages[i];
@@ -87,16 +87,13 @@ class _ConversionScreenState extends State<ConversionScreen> {
     try {
       String? path;
       if (kIsWeb) {
-        // Web only allows direct standard saving (downloading)
         path = await FileSaver.instance.saveFile(
           name: 'converted_images_${DateTime.now().millisecondsSinceEpoch}',
           bytes: await pdf.save(),
-          // Note: fileExtension/ext differs across method signatures, assuming fileExtension based on previous lint
           fileExtension: 'pdf',
           mimeType: MimeType.pdf,
         );
       } else {
-        // Native platforms support a save-as dialog
         path = await FileSaver.instance.saveAs(
           name: 'converted_images_${DateTime.now().millisecondsSinceEpoch}',
           bytes: await pdf.save(),
